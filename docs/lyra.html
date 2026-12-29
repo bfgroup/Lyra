@@ -870,43 +870,49 @@ pre.rouge .ss {
 <li><a href="#_counting_flags">11. Counting Flags</a></li>
 <li><a href="#_option_styles">12. Option Styles</a></li>
 <li><a href="#_tail_arguments">13. Tail Arguments</a></li>
-<li><a href="#_reference">14. Reference</a>
+<li><a href="#lyra_ext_stdinfo">14. Extension: Standard Information</a>
 <ul class="sectlevel2">
-<li><a href="#lyra_arg">14.1. <code>lyra::arg</code></a></li>
-<li><a href="#lyra_args">14.2. <code>lyra::args</code></a></li>
-<li><a href="#lyra_arguments">14.3. <code>lyra::arguments</code></a></li>
-<li><a href="#lyra_cli">14.4. <code>lyra::cli</code></a></li>
-<li><a href="#lyra_command">14.5. <code>lyra::command</code></a></li>
-<li><a href="#lyra_exe_name">14.6. <code>lyra::exe_name</code></a></li>
-<li><a href="#lyra_group">14.7. <code>lyra::group</code></a></li>
-<li><a href="#lyra_help">14.8. <code>lyra::help</code></a></li>
-<li><a href="#lyra_literal">14.9. <code>lyra::literal</code></a></li>
-<li><a href="#lyra_main">14.10. <code>lyra::main</code></a></li>
-<li><a href="#lyra_opt">14.11. <code>lyra::opt</code></a></li>
-<li><a href="#lyra_option_style">14.12. <code>lyra::option_style</code></a></li>
-<li><a href="#lyra_parser_result">14.13. <code>lyra::parser_result</code></a></li>
-<li><a href="#lyra_parser">14.14. <code>lyra::parser</code></a></li>
-<li><a href="#lyra_composable_parser">14.15. <code>lyra::composable_parser</code></a></li>
-<li><a href="#lyra_bound_parser">14.16. <code>lyra::bound_parser</code></a></li>
-<li><a href="#lyra_printer">14.17. <code>lyra::printer</code></a></li>
-<li><a href="#lyra_ostream_printer">14.18. <code>lyra::ostream_printer</code></a></li>
-<li><a href="#lyra_val">14.19. <code>lyra::val</code></a></li>
+<li><a href="#lyra_ext_stdinfo_generate">14.1. <code>lyra::ext::stdinfo::generate</code></a></li>
+<li><a href="#lyra_ext_stdinfo_opts">14.2. <code>lyra::ext::stdinfo::opts</code></a></li>
 </ul>
 </li>
-<li><a href="#_history">15. History</a>
+<li><a href="#_reference">15. Reference</a>
 <ul class="sectlevel2">
-<li><a href="#_1_9_0">15.1. 1.9.0</a></li>
-<li><a href="#_1_8_0">15.2. 1.8.0</a></li>
-<li><a href="#_1_7_0">15.3. 1.7.0</a></li>
-<li><a href="#_1_6_1">15.4. 1.6.1</a></li>
-<li><a href="#_1_6_0">15.5. 1.6.0</a></li>
-<li><a href="#_1_5_1">15.6. 1.5.1</a></li>
-<li><a href="#_1_5_0">15.7. 1.5.0</a></li>
-<li><a href="#_1_4_0">15.8. 1.4.0</a></li>
-<li><a href="#_1_3_0">15.9. 1.3.0</a></li>
-<li><a href="#_1_2_0">15.10. 1.2.0</a></li>
-<li><a href="#_1_1_0">15.11. 1.1.0</a></li>
-<li><a href="#_1_0_0">15.12. 1.0.0</a></li>
+<li><a href="#lyra_arg">15.1. <code>lyra::arg</code></a></li>
+<li><a href="#lyra_args">15.2. <code>lyra::args</code></a></li>
+<li><a href="#lyra_arguments">15.3. <code>lyra::arguments</code></a></li>
+<li><a href="#lyra_cli">15.4. <code>lyra::cli</code></a></li>
+<li><a href="#lyra_command">15.5. <code>lyra::command</code></a></li>
+<li><a href="#lyra_exe_name">15.6. <code>lyra::exe_name</code></a></li>
+<li><a href="#lyra_group">15.7. <code>lyra::group</code></a></li>
+<li><a href="#lyra_help">15.8. <code>lyra::help</code></a></li>
+<li><a href="#lyra_literal">15.9. <code>lyra::literal</code></a></li>
+<li><a href="#lyra_main">15.10. <code>lyra::main</code></a></li>
+<li><a href="#lyra_opt">15.11. <code>lyra::opt</code></a></li>
+<li><a href="#lyra_option_style">15.12. <code>lyra::option_style</code></a></li>
+<li><a href="#lyra_parser_result">15.13. <code>lyra::parser_result</code></a></li>
+<li><a href="#lyra_parser">15.14. <code>lyra::parser</code></a></li>
+<li><a href="#lyra_composable_parser">15.15. <code>lyra::composable_parser</code></a></li>
+<li><a href="#lyra_bound_parser">15.16. <code>lyra::bound_parser</code></a></li>
+<li><a href="#lyra_printer">15.17. <code>lyra::printer</code></a></li>
+<li><a href="#lyra_ostream_printer">15.18. <code>lyra::ostream_printer</code></a></li>
+<li><a href="#lyra_val">15.19. <code>lyra::val</code></a></li>
+</ul>
+</li>
+<li><a href="#_history">16. History</a>
+<ul class="sectlevel2">
+<li><a href="#_1_9_0">16.1. 1.9.0</a></li>
+<li><a href="#_1_8_0">16.2. 1.8.0</a></li>
+<li><a href="#_1_7_0">16.3. 1.7.0</a></li>
+<li><a href="#_1_6_1">16.4. 1.6.1</a></li>
+<li><a href="#_1_6_0">16.5. 1.6.0</a></li>
+<li><a href="#_1_5_1">16.6. 1.5.1</a></li>
+<li><a href="#_1_5_0">16.7. 1.5.0</a></li>
+<li><a href="#_1_4_0">16.8. 1.4.0</a></li>
+<li><a href="#_1_3_0">16.9. 1.3.0</a></li>
+<li><a href="#_1_2_0">16.10. 1.2.0</a></li>
+<li><a href="#_1_1_0">16.11. 1.1.0</a></li>
+<li><a href="#_1_0_0">16.12. 1.0.0</a></li>
 </ul>
 </li>
 </ul>
@@ -2100,10 +2106,68 @@ also parse the escaped argument differently.</p>
 </div>
 </div>
 <div class="sect1">
-<h2 id="_reference"><a class="anchor" href="#_reference"></a>14. Reference</h2>
+<h2 id="lyra_ext_stdinfo"><a class="anchor" href="#lyra_ext_stdinfo"></a>14. Extension: Standard Information</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>This is a Lyra extension that supports generating introspection information for
+the arguments specified in a Lyra <code>cli</code> or <code>main</code> object. The specification
+is a JSON object with the list of arguments in the Lyra definition. The
+introspection information is available directly with the <code>generate</code> function.
+Or from the convenient custom <code>--std-opts</code> option definition.</p>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="ℹ"></i>
+</td>
+<td class="content">
+This extension is not automatically included as part of the general
+&#8220;lyra/lyra.hpp&#8221; header, nor the amalgamated single header.
+</td>
+</tr>
+</table>
+</div>
+<div class="sect2">
+<h3 id="lyra_ext_stdinfo_generate"><a class="anchor" href="#lyra_ext_stdinfo_generate"></a>14.1. <code>lyra::ext::stdinfo::generate</code></h3>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="c++"><span class="k">template</span> <span class="o">&lt;</span><span class="k">typename</span> <span class="nc">Parser</span><span class="p">&gt;</span>
+<span class="n">std</span><span class="o">::</span><span class="n">string</span> <span class="n">lyra</span><span class="o">::</span><span class="n">ext</span><span class="o">::</span><span class="n">stdinfo</span><span class="o">::</span><span class="n">generate</span><span class="p">(</span><span class="n">Parser</span> <span class="o">&amp;</span> <span class="n">p</span><span class="p">)</span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Constructs a JSON representation of the given parser <code>top</code> and returns it.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="lyra_ext_stdinfo_opts"><a class="anchor" href="#lyra_ext_stdinfo_opts"></a>14.2. <code>lyra::ext::stdinfo::opts</code></h3>
+<div class="paragraph">
+<p>Constructs a JSON representation when the <code>--std-opts [file]</code> option is given.
+The resulting JSON is stored in the <code>json</code> string reference. And if there is an
+indicated file, that is given in the <code>file</code> string reference. The file can be
+&#8220;-&#8221; to indicated the standard output. This option does not write out the
+resulting JSON. It is up to the user code to manage that output.</p>
+</div>
+<div class="paragraph">
+<p>To observe the stdinfo protocol you would either write the JSON to the console
+if &#8220;-&#8221; is the file, or write it to the given file. Construction of this <code>opts</code>
+object needs to know the top parser to properly generate the JSON:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="c++"><span class="k">template</span> <span class="o">&lt;</span><span class="k">typename</span> <span class="nc">Parser</span><span class="p">&gt;</span>
+<span class="n">lyra</span><span class="o">::</span><span class="n">ext</span><span class="o">::</span><span class="n">stdinfo</span><span class="o">::</span><span class="n">opts</span><span class="p">(</span><span class="n">std</span><span class="o">::</span><span class="n">string</span> <span class="o">&amp;</span> <span class="n">json</span><span class="p">,</span> <span class="n">std</span><span class="o">::</span><span class="n">string</span> <span class="o">&amp;</span> <span class="n">file</span><span class="p">,</span> <span class="n">Parser</span> <span class="o">&amp;</span> <span class="n">top</span><span class="p">)</span></code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_reference"><a class="anchor" href="#_reference"></a>15. Reference</h2>
 <div class="sectionbody">
 <div class="sect2">
-<h3 id="lyra_arg"><a class="anchor" href="#lyra_arg"></a>14.1. <code>lyra::arg</code></h3>
+<h3 id="lyra_arg"><a class="anchor" href="#lyra_arg"></a>15.1. <code>lyra::arg</code></h3>
 <div class="paragraph">
 <p>A parser for regular arguments, i.e. not <code>--</code> or <code>-</code> prefixed. This is simply
 a way to get values of arguments directly specified in the cli.</p>
@@ -2138,14 +2202,14 @@ contain all the specified values.</p>
 </div>
 </div>
 <div class="sect2">
-<h3 id="lyra_args"><a class="anchor" href="#lyra_args"></a>14.2. <code>lyra::args</code></h3>
+<h3 id="lyra_args"><a class="anchor" href="#lyra_args"></a>15.2. <code>lyra::args</code></h3>
 <div class="paragraph">
 <p>Transport for raw args (copied from main args, supplied via init list, or from
 a pair of iterators).</p>
 </div>
 </div>
 <div class="sect2">
-<h3 id="lyra_arguments"><a class="anchor" href="#lyra_arguments"></a>14.3. <code>lyra::arguments</code></h3>
+<h3 id="lyra_arguments"><a class="anchor" href="#lyra_arguments"></a>15.3. <code>lyra::arguments</code></h3>
 <div class="paragraph">
 <p>A combined parser made up of any number of sub-parsers. Creating and using
 one of these as a basis, one can incrementally compose other parsers into this
@@ -2330,7 +2394,7 @@ customize how the output is generated.</p>
 </div>
 </div>
 <div class="sect2">
-<h3 id="lyra_cli"><a class="anchor" href="#lyra_cli"></a>14.4. <code>lyra::cli</code></h3>
+<h3 id="lyra_cli"><a class="anchor" href="#lyra_cli"></a>15.4. <code>lyra::cli</code></h3>
 <div class="paragraph">
 <p>A Combined parser made up of any two or more other parsers. Creating and using
 one of these as a basis one can incrementally compose other parsers into this
@@ -2474,7 +2538,7 @@ customize how the output is generated.</p>
 </div>
 </div>
 <div class="sect2">
-<h3 id="lyra_command"><a class="anchor" href="#lyra_command"></a>14.5. <code>lyra::command</code></h3>
+<h3 id="lyra_command"><a class="anchor" href="#lyra_command"></a>15.5. <code>lyra::command</code></h3>
 <div class="paragraph">
 <p>A parser that encapsulates the pattern of parsing sub-commands. It provides a
 quick wrapper for the equivalent arrangement of <code>group</code> and <code>literal</code> parsers.
@@ -2565,7 +2629,7 @@ arguments by printing the command (i.e. <code>std::cout &lt;&lt; command</code>)
 </div>
 </div>
 <div class="sect2">
-<h3 id="lyra_exe_name"><a class="anchor" href="#lyra_exe_name"></a>14.6. <code>lyra::exe_name</code></h3>
+<h3 id="lyra_exe_name"><a class="anchor" href="#lyra_exe_name"></a>15.6. <code>lyra::exe_name</code></h3>
 <div class="paragraph">
 <p>Specifies the name of the executable.</p>
 </div>
@@ -2623,7 +2687,7 @@ in the bound string reference or callback.</p>
 </div>
 </div>
 <div class="sect2">
-<h3 id="lyra_group"><a class="anchor" href="#lyra_group"></a>14.7. <code>lyra::group</code></h3>
+<h3 id="lyra_group"><a class="anchor" href="#lyra_group"></a>15.7. <code>lyra::group</code></h3>
 <div class="paragraph">
 <p>A group of arguments provides for parsing, optionally, a set of arguments
 together. The group itself is considered successfully parsed only when the
@@ -2709,7 +2773,7 @@ inclusive.</p>
 </div>
 </div>
 <div class="sect2">
-<h3 id="lyra_help"><a class="anchor" href="#lyra_help"></a>14.8. <code>lyra::help</code></h3>
+<h3 id="lyra_help"><a class="anchor" href="#lyra_help"></a>15.8. <code>lyra::help</code></h3>
 <div class="paragraph">
 <p>Utility function that defines a default <code>--help</code> option. You can specify a
 <code>bool</code> flag to indicate if the help option was specified and that you could
@@ -2730,7 +2794,7 @@ and "Options, arguments" sections.</p>
 </div>
 </div>
 <div class="sect2">
-<h3 id="lyra_literal"><a class="anchor" href="#lyra_literal"></a>14.9. <code>lyra::literal</code></h3>
+<h3 id="lyra_literal"><a class="anchor" href="#lyra_literal"></a>15.9. <code>lyra::literal</code></h3>
 <div class="paragraph">
 <p>A parser that matches a single fixed value.</p>
 </div>
@@ -2768,7 +2832,7 @@ and "Options, arguments" sections.</p>
 </div>
 </div>
 <div class="sect2">
-<h3 id="lyra_main"><a class="anchor" href="#lyra_main"></a>14.10. <code>lyra::main</code></h3>
+<h3 id="lyra_main"><a class="anchor" href="#lyra_main"></a>15.10. <code>lyra::main</code></h3>
 <div class="paragraph">
 <p>Encapsulates the common use case of a main program that has a help option and
 has a minimal way to specify and parse options. This provides for a way to
@@ -2893,7 +2957,7 @@ access to the parsed argument values.</p>
 </div>
 </div>
 <div class="sect2">
-<h3 id="lyra_opt"><a class="anchor" href="#lyra_opt"></a>14.11. <code>lyra::opt</code></h3>
+<h3 id="lyra_opt"><a class="anchor" href="#lyra_opt"></a>15.11. <code>lyra::opt</code></h3>
 <div class="paragraph">
 <p>A parser for one option with multiple possible names. The option value(s) are
 communicated through a reference to a variable, a container, or a callback.</p>
@@ -2959,10 +3023,27 @@ with the value when the option is present.</p>
 One can add multiple short spellings at once with <code>-abc</code>.</p>
 </div>
 </div>
+<div class="sect4">
+<h5 id="lyra_opt_flag"><a class="anchor" href="#lyra_opt_flag"></a><code>lyra::opt::flag</code></h5>
+<div class="listingblock">
+<div class="content">
+<pre class="rouge highlight"><code data-lang="c++"><span class="n">lyra</span><span class="o">::</span><span class="n">opt</span> <span class="o">&amp;</span> <span class="n">lyra</span><span class="o">::</span><span class="n">opt</span><span class="o">::</span><span class="n">flag</span><span class="p">(</span><span class="kt">bool</span> <span class="o">&amp;</span> <span class="n">ref</span><span class="p">);</span>
+
+<span class="k">template</span> <span class="o">&lt;</span><span class="k">typename</span> <span class="nc">L</span><span class="p">&gt;</span>
+<span class="n">lyra</span><span class="o">::</span><span class="n">opt</span> <span class="o">&amp;</span> <span class="n">lyra</span><span class="o">::</span><span class="n">opt</span><span class="o">::</span><span class="n">opt</span><span class="p">(</span><span class="n">L</span> <span class="k">const</span><span class="o">&amp;</span> <span class="n">ref</span><span class="p">);</span>
+
+<span class="k">template</span> <span class="o">&lt;</span><span class="k">typename</span> <span class="nc">L</span><span class="p">&gt;</span>
+<span class="n">lyra</span><span class="o">::</span><span class="n">opt</span> <span class="o">&amp;</span> <span class="n">lyra</span><span class="o">::</span><span class="n">opt</span><span class="o">::</span><span class="n">opt</span><span class="p">(</span><span class="n">L</span> <span class="o">&amp;&amp;</span> <span class="n">ref</span><span class="p">);</span></code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Set a value option to optionally allow for it to be a flag option.</p>
+</div>
+</div>
 </div>
 </div>
 <div class="sect2">
-<h3 id="lyra_option_style"><a class="anchor" href="#lyra_option_style"></a>14.12. <code>lyra::option_style</code></h3>
+<h3 id="lyra_option_style"><a class="anchor" href="#lyra_option_style"></a>15.12. <code>lyra::option_style</code></h3>
 <div class="paragraph">
 <p>Specify the syntax style for options to the parser.</p>
 </div>
@@ -3078,13 +3159,13 @@ only available as individual long options, for example <code>/A</code>.</p>
 </div>
 </div>
 <div class="sect2">
-<h3 id="lyra_parser_result"><a class="anchor" href="#lyra_parser_result"></a>14.13. <code>lyra::parser_result</code></h3>
+<h3 id="lyra_parser_result"><a class="anchor" href="#lyra_parser_result"></a>15.13. <code>lyra::parser_result</code></h3>
 <div class="paragraph">
 <p>The result of parsing arguments.</p>
 </div>
 </div>
 <div class="sect2">
-<h3 id="lyra_parser"><a class="anchor" href="#lyra_parser"></a>14.14. <code>lyra::parser</code></h3>
+<h3 id="lyra_parser"><a class="anchor" href="#lyra_parser"></a>15.14. <code>lyra::parser</code></h3>
 <div class="paragraph">
 <p>Base for all argument parser types.</p>
 </div>
@@ -3117,14 +3198,14 @@ called to print out the help text from the stream operator.</p>
 </div>
 </div>
 <div class="sect2">
-<h3 id="lyra_composable_parser"><a class="anchor" href="#lyra_composable_parser"></a>14.15. <code>lyra::composable_parser</code></h3>
+<h3 id="lyra_composable_parser"><a class="anchor" href="#lyra_composable_parser"></a>15.15. <code>lyra::composable_parser</code></h3>
 <div class="paragraph">
 <p>A parser that can be composed with other parsers using <code>operator|</code>. Composing
 two <code>composable_parser</code> instances generates a <code>cli</code> parser.</p>
 </div>
 </div>
 <div class="sect2">
-<h3 id="lyra_bound_parser"><a class="anchor" href="#lyra_bound_parser"></a>14.16. <code>lyra::bound_parser</code></h3>
+<h3 id="lyra_bound_parser"><a class="anchor" href="#lyra_bound_parser"></a>15.16. <code>lyra::bound_parser</code></h3>
 <div class="paragraph">
 <p>Parser that binds a variable reference or callback to the value of an argument.</p>
 </div>
@@ -3259,7 +3340,7 @@ or used in a <code>lyra::composable_parser</code>.</p>
 </div>
 </div>
 <div class="sect2">
-<h3 id="lyra_printer"><a class="anchor" href="#lyra_printer"></a>14.17. <code>lyra::printer</code></h3>
+<h3 id="lyra_printer"><a class="anchor" href="#lyra_printer"></a>15.17. <code>lyra::printer</code></h3>
 <div class="paragraph">
 <p>A <code>printer</code> is an interface to manage formatting for output. Mostly the output
 is for the help text of lyra cli parsers. The interface abstracts away specifics
@@ -3305,7 +3386,7 @@ function which matches the output to the printer. For example:</p>
 </div>
 </div>
 <div class="sect2">
-<h3 id="lyra_ostream_printer"><a class="anchor" href="#lyra_ostream_printer"></a>14.18. <code>lyra::ostream_printer</code></h3>
+<h3 id="lyra_ostream_printer"><a class="anchor" href="#lyra_ostream_printer"></a>15.18. <code>lyra::ostream_printer</code></h3>
 <div class="paragraph">
 <p>A <a href="#lyra_printer"><code>lyra::printer</code></a> that uses <code>std::ostream</code> for output. This is the one used in
 the case of printing to the standard output channels of <code>std::cout</code> and
@@ -3313,7 +3394,7 @@ the case of printing to the standard output channels of <code>std::cout</code> a
 </div>
 </div>
 <div class="sect2">
-<h3 id="lyra_val"><a class="anchor" href="#lyra_val"></a>14.19. <code>lyra::val</code></h3>
+<h3 id="lyra_val"><a class="anchor" href="#lyra_val"></a>15.19. <code>lyra::val</code></h3>
 <div class="listingblock">
 <div class="content">
 <pre class="rouge highlight"><code data-lang="c++"><span class="k">auto</span> <span class="nf">val</span><span class="p">(</span><span class="n">T</span> <span class="o">&amp;&amp;</span> <span class="n">v</span><span class="p">);</span>
@@ -3330,12 +3411,19 @@ be retrieved with the
 </div>
 </div>
 <div class="sect1">
-<h2 id="_history"><a class="anchor" href="#_history"></a>15. History</h2>
+<h2 id="_history"><a class="anchor" href="#_history"></a>16. History</h2>
 <div class="sectionbody">
 <div class="sect2">
-<h3 id="_1_9_0"><a class="anchor" href="#_1_9_0"></a>15.1. 1.9.0</h3>
+<h3 id="_1_9_0"><a class="anchor" href="#_1_9_0"></a>16.1. 1.9.0</h3>
 <div class="ulist">
 <ul>
+<li>
+<p><strong>New</strong>: Add <code>stdinfo</code> extension that generates JSON for the defined options.&#8201;&#8212;&#8201;_René Ferdinand Rivera Morell</p>
+</li>
+<li>
+<p><strong>New</strong>: Add ability to define value and flag options. Such that one can
+indicate an action using some default value (i.e. <code>--opt [val]</code>).&#8201;&#8212;&#8201;_René Ferdinand Rivera Morell</p>
+</li>
 <li>
 <p>Fix unsigned underflow in <code>ostream_printer::option()</code> padding.&#8201;&#8212;&#8201;<em>Ray Chern</em></p>
 </li>
@@ -3343,7 +3431,7 @@ be retrieved with the
 </div>
 </div>
 <div class="sect2">
-<h3 id="_1_8_0"><a class="anchor" href="#_1_8_0"></a>15.2. 1.8.0</h3>
+<h3 id="_1_8_0"><a class="anchor" href="#_1_8_0"></a>16.2. 1.8.0</h3>
 <div class="paragraph">
 <p>Changes:</p>
 </div>
@@ -3385,7 +3473,7 @@ better reflect user intent.&#8201;&#8212;&#8201;<em>René Ferdinand Rivera Morel
 </div>
 </div>
 <div class="sect2">
-<h3 id="_1_7_0"><a class="anchor" href="#_1_7_0"></a>15.3. 1.7.0</h3>
+<h3 id="_1_7_0"><a class="anchor" href="#_1_7_0"></a>16.3. 1.7.0</h3>
 <div class="paragraph">
 <p>It&#8217;s been a rather long time since a release. But hopefully releases will be
 more frequent from now on because.. Instead of waiting for a "large enough"
@@ -3489,7 +3577,7 @@ and with
 </div>
 </div>
 <div class="sect2">
-<h3 id="_1_6_1"><a class="anchor" href="#_1_6_1"></a>15.4. 1.6.1</h3>
+<h3 id="_1_6_1"><a class="anchor" href="#_1_6_1"></a>16.4. 1.6.1</h3>
 <div class="paragraph">
 <p>Only bug fixes for compile warnings and a pair of bad argument names.</p>
 </div>
@@ -3508,7 +3596,7 @@ and with
 </div>
 </div>
 <div class="sect2">
-<h3 id="_1_6_0"><a class="anchor" href="#_1_6_0"></a>15.5. 1.6.0</h3>
+<h3 id="_1_6_0"><a class="anchor" href="#_1_6_0"></a>16.5. 1.6.0</h3>
 <div class="paragraph">
 <p>Even though most of the changes for this release are to fix various reported
 bug fixes, fixing those bugs has meant dealing with some long standing
@@ -3600,14 +3688,14 @@ and with
 </div>
 </div>
 <div class="sect2">
-<h3 id="_1_5_1"><a class="anchor" href="#_1_5_1"></a>15.6. 1.5.1</h3>
+<h3 id="_1_5_1"><a class="anchor" href="#_1_5_1"></a>16.6. 1.5.1</h3>
 <div class="paragraph">
 <p>Minor change to bring back the missing option argument hints from the usage
 help output.</p>
 </div>
 </div>
 <div class="sect2">
-<h3 id="_1_5_0"><a class="anchor" href="#_1_5_0"></a>15.7. 1.5.0</h3>
+<h3 id="_1_5_0"><a class="anchor" href="#_1_5_0"></a>16.7. 1.5.0</h3>
 <div class="paragraph">
 <p>This release has some big changes in easy of use and functionality. There are
 now alternate interfaces for specifying and fetching arguments. Also the help
@@ -3699,7 +3787,7 @@ and with
 </div>
 </div>
 <div class="sect2">
-<h3 id="_1_4_0"><a class="anchor" href="#_1_4_0"></a>15.8. 1.4.0</h3>
+<h3 id="_1_4_0"><a class="anchor" href="#_1_4_0"></a>16.8. 1.4.0</h3>
 <div class="paragraph">
 <p>Changes:</p>
 </div>
@@ -3733,7 +3821,7 @@ and with
 </div>
 </div>
 <div class="sect2">
-<h3 id="_1_3_0"><a class="anchor" href="#_1_3_0"></a>15.9. 1.3.0</h3>
+<h3 id="_1_3_0"><a class="anchor" href="#_1_3_0"></a>16.9. 1.3.0</h3>
 <div class="paragraph">
 <p>Changes:</p>
 </div>
@@ -3778,7 +3866,7 @@ on Azure Pipelines.</p>
 </div>
 </div>
 <div class="sect2">
-<h3 id="_1_2_0"><a class="anchor" href="#_1_2_0"></a>15.10. 1.2.0</h3>
+<h3 id="_1_2_0"><a class="anchor" href="#_1_2_0"></a>16.10. 1.2.0</h3>
 <div class="paragraph">
 <p>Changes:</p>
 </div>
@@ -3824,7 +3912,7 @@ on Azure Pipelines.</p>
 </div>
 </div>
 <div class="sect2">
-<h3 id="_1_1_0"><a class="anchor" href="#_1_1_0"></a>15.11. 1.1.0</h3>
+<h3 id="_1_1_0"><a class="anchor" href="#_1_1_0"></a>16.11. 1.1.0</h3>
 <div class="paragraph">
 <p>Changes:</p>
 </div>
@@ -3869,7 +3957,7 @@ on Azure Pipelines.</p>
 </div>
 </div>
 <div class="sect2">
-<h3 id="_1_0_0"><a class="anchor" href="#_1_0_0"></a>15.12. 1.0.0</h3>
+<h3 id="_1_0_0"><a class="anchor" href="#_1_0_0"></a>16.12. 1.0.0</h3>
 <div class="paragraph">
 <p>This is the initial base version based on Clara library. Changes from that
 library:</p>

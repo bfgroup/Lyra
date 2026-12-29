@@ -10,6 +10,7 @@
 #include "lyra/detail/bound.hpp"
 #include "lyra/detail/print.hpp"
 #include "lyra/detail/tokens.hpp"
+#include "lyra/detail/utils.hpp"
 #include "lyra/option_style.hpp"
 #include "lyra/parser.hpp"
 #include "lyra/parser_result.hpp"
@@ -34,6 +35,11 @@ Is-a <<lyra_bound_parser>>.
 class arg : public bound_parser<arg>
 {
 	public:
+	static constexpr std::size_t id_v
+		= lyra::detail::calc_name_key<'a', 'r', 'g'>::value;
+
+	std::size_t id() const override { return id_v; }
+
 	template <typename Value>
 	arg(Value && val, std::string const & hint)
 		: bound_parser(std::forward<Value>(val), hint)

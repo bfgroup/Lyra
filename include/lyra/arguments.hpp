@@ -10,6 +10,7 @@
 #include "lyra/detail/print.hpp"
 #include "lyra/detail/tokens.hpp"
 #include "lyra/detail/trait_utils.hpp"
+#include "lyra/detail/utils.hpp"
 #include "lyra/option_style.hpp"
 #include "lyra/parser.hpp"
 #include "lyra/parser_result.hpp"
@@ -48,6 +49,11 @@ p.add_argument(lyra::opt(where, "where").name("--where")
 class arguments : public parser
 {
 	public:
+	static constexpr std::size_t id_v = lyra::detail::
+		calc_name_key<'a', 'r', 'g', 'u', 'm', 'e', 'n', 't', 's'>::value;
+
+	std::size_t id() const override { return id_v; }
+
 	// How to evaluate the collection of arguments within the limits of the
 	// cardinality.
 	enum evaluation : char
@@ -100,6 +106,22 @@ class arguments : public parser
 	// Access.
 	template <typename T>
 	T & get(std::size_t i);
+
+	// Visits the children of the node. And then this node, returning the
+	// result of the eval.
+	detail::any visit(visitor & v) const override
+	{
+		std::vector<detail::any> sub_eval;
+		sub_eval.reserve(parsers.size());
+		for (auto & sub : parsers) sub_eval.push_back(sub->visit(v));
+		return v.eval(*this, sub_eval);
+	}
+
+	// Extracts the value that the `visit` function gives the `visitor::eval`.
+	static const std::vector<detail::any> * visit_value(const detail::any & a)
+	{
+		return detail::any_value<std::vector<detail::any>>(a);
+	}
 
 	// Internal..
 

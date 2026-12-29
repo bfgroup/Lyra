@@ -10,6 +10,7 @@
 #include "lyra/detail/from_string.hpp"
 #include "lyra/detail/invoke_lambda.hpp"
 #include "lyra/detail/parse.hpp"
+#include "lyra/detail/trait_utils.hpp"
 #include "lyra/detail/unary_lambda_traits.hpp"
 #include "lyra/parser_result.hpp"
 
@@ -38,6 +39,7 @@ struct BoundRef : NonCopyable
 
 	virtual size_t get_value_count() const { return 0; }
 	virtual std::string get_value(size_t) const { return ""; }
+	virtual std::size_t get_value_type_hash_code() const { return 0; }
 };
 
 struct BoundValueRefBase : BoundRef
@@ -75,6 +77,11 @@ struct BoundValueRef : BoundValueRefBase
 			return text;
 		}
 		return "";
+	}
+
+	std::size_t get_value_type_hash_code() const override
+	{
+		return detail::hash_code<T>();
 	}
 };
 
@@ -129,6 +136,11 @@ struct BoundFlagRef : BoundFlagRefBase
 	{
 		if (i == 0) return m_ref ? "true" : "false";
 		return "";
+	}
+
+	std::size_t get_value_type_hash_code() const override
+	{
+		return detail::hash_code<bool>();
 	}
 };
 

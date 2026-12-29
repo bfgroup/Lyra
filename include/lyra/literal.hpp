@@ -7,6 +7,7 @@
 #define LYRA_LITERAL_HPP
 
 #include "lyra/detail/tokens.hpp"
+#include "lyra/detail/utils.hpp"
 #include "lyra/option_style.hpp"
 #include "lyra/parser.hpp"
 #include "lyra/parser_result.hpp"
@@ -29,6 +30,11 @@ end::reference[] */
 class literal : public parser
 {
 	public:
+	static constexpr std::size_t id_v
+		= lyra::detail::calc_name_key<'l', 'i', 't', 'e', 'r', 'a', 'l'>::value;
+
+	std::size_t id() const override { return id_v; }
+
 	// Construction.
 	literal(std::string const & n);
 
@@ -38,6 +44,16 @@ class literal : public parser
 
 	// Singular argument allowed and required.
 	detail::parser_cardinality cardinality() const override { return { 1, 1 }; }
+
+	// Introspection.
+
+	struct get_info_t
+	{
+		std::string hint;
+		std::string description;
+	};
+
+	get_info_t get_info() const { return { name, description }; }
 
 	// Internal.
 
@@ -118,7 +134,7 @@ Constructs the literal with the name of the token to match.
 end::reference[] */
 inline literal::literal(std::string const & n)
 	: name(n)
-{}
+{ }
 
 /* tag::reference[]
 

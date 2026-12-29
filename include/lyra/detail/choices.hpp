@@ -24,6 +24,7 @@ struct choices_base
 {
 	virtual ~choices_base() = default;
 	virtual parser_result contains_value(std::string const & val) const = 0;
+	virtual std::string to_string() const { return "?"; }
 };
 
 /*
@@ -68,7 +69,7 @@ struct choices_set : choices_base
 	}
 
 	// Returns a comma separated list of the allowed values.
-	std::string to_string() const
+	std::string to_string() const override
 	{
 		std::string text;
 		for (const T & val : values)
