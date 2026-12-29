@@ -14,6 +14,7 @@
 #include "lyra/detail/print.hpp"
 #include "lyra/detail/tokens.hpp"
 #include "lyra/detail/trait_utils.hpp"
+#include "lyra/detail/utils.hpp"
 #include "lyra/exe_name.hpp"
 #include "lyra/group.hpp"
 #include "lyra/option_style.hpp"
@@ -54,6 +55,14 @@ cli.add_argument(lyra::opt(where, "where").name("--where")
 class cli : protected arguments
 {
 	public:
+	static constexpr std::size_t id_v
+		= lyra::detail::calc_name_key<'c', 'l', 'i'>::value;
+
+	std::size_t id() const override { return id_v; }
+
+	using arguments::visit_value;
+	using arguments::visit;
+
 	cli() = default;
 
 	// Copy construction, needs to copy the exe name and the composed parsers.
@@ -176,6 +185,12 @@ class cli : protected arguments
 		else
 			// We use an empty exe name as an indicator to remove USAGE text.
 			return "";
+	}
+
+	private:
+	inline friend arguments & as_arguments(cli & a)
+	{
+		return static_cast<arguments &>(a);
 	}
 };
 

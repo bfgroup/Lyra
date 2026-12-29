@@ -13,6 +13,7 @@
 #include "lyra/detail/result.hpp"
 #include "lyra/detail/tokens.hpp"
 #include "lyra/detail/trait_utils.hpp"
+#include "lyra/detail/utils.hpp"
 #include "lyra/option_style.hpp"
 #include "lyra/parser_result.hpp"
 #include "lyra/printer.hpp"
@@ -22,6 +23,8 @@
 #include <memory>
 #include <numeric>
 #include <string>
+#include <utility>
+#include <vector>
 
 namespace lyra {
 
@@ -146,6 +149,11 @@ end::reference[] */
 class parser
 {
 	public:
+	static constexpr std::size_t id_v
+		= lyra::detail::calc_name_key<'p', 'a', 'r', 's', 'e', 'r'>::value;
+
+	virtual std::size_t id() const { return id_v; }
+
 	virtual std::string get_usage_text(const option_style &) const
 	{
 		return "";
@@ -190,6 +198,24 @@ class parser
 	virtual void print_help_text_details(printer &, const option_style &) const
 	{ }
 
+	struct visitor
+	{
+		virtual detail::any eval(
+			const parser & /* context */, detail::any && result)
+		{
+			return std::move(result);
+		}
+	};
+
+	// Visit this parser node by evaluating the visitor with this and an empty
+	// input value. The evaluation result is returned. Other parser nodes will
+	// also visit children as needed. But only the current parser node
+	// is evaluation is returned.
+	virtual detail::any visit(visitor & v) const { return v.eval(*this, { }); }
+
+	// Extracts the value that the `visit` function gives the `visitor::eval`.
+	static const void * visit_value(const detail::any &) { return nullptr; }
+
 	protected:
 	virtual void print_help_text(printer & p, const option_style & style) const
 	{
@@ -221,7 +247,8 @@ class parser
 		if (style.options_print_order
 			!= option_style::opt_print_order::per_declaration)
 		{
-			std::vector<std::size_t> order_index( static_cast<std::size_t>(std::distance(b, e)) );
+			std::vector<std::size_t> order_index(
+				static_cast<std::size_t>(std::distance(b, e)));
 			std::iota(order_index.begin(), order_index.end(), 0);
 			std::stable_sort(order_index.begin(), order_index.end(),
 				[&](std::size_t i, std::size_t j) {
@@ -231,7 +258,8 @@ class parser
 						pa.get_print_order_key(style),
 						pb.get_print_order_key(style));
 				});
-			for (auto i : order_index) f(style, **(b + static_cast<std::ptrdiff_t>(i)));
+			for (auto i : order_index)
+				f(style, **(b + static_cast<std::ptrdiff_t>(i)));
 		}
 		else
 		{
@@ -400,6 +428,23 @@ class bound_parser : public composable_parser<Derived>
 	std::string get_value(std::size_t i) const override
 	{
 		return m_ref->get_value(i);
+	}
+
+	// Introspection..
+
+	struct get_info_t
+	{
+		std::string hint;
+		std::string description;
+		std::size_t min_cardinality;
+		std::size_t max_cardinality;
+		std::size_t value_type_hash_code;
+	};
+
+	get_info_t get_info() const
+	{
+		return { m_hint, m_description, m_cardinality.minimum,
+			m_cardinality.maximum, m_ref->get_value_type_hash_code() };
 	}
 };
 

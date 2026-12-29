@@ -6,6 +6,7 @@
 #ifndef LYRA_COMMAND_HPP
 #define LYRA_COMMAND_HPP
 
+#include "lyra/detail/utils.hpp"
 #include "lyra/group.hpp"
 #include "lyra/literal.hpp"
 #include "lyra/option_style.hpp"
@@ -15,6 +16,8 @@
 #include <cstddef>
 #include <functional>
 #include <string>
+#include <tuple>
+#include <vector>
 
 namespace lyra {
 
@@ -51,6 +54,11 @@ Is-a <<lyra_group>>.
 class command : public group
 {
 	public:
+	static constexpr std::size_t id_v
+		= lyra::detail::calc_name_key<'c', 'o', 'm', 'm', 'a', 'n', 'd'>::value;
+
+	std::size_t id() const override { return id_v; }
+
 	// Construction, with and without, callback.
 	explicit command(const std::string & n);
 	command(
@@ -97,6 +105,19 @@ class command : public group
 		auto tail = parsers[1]->get_usage_text(style);
 		return parsers[0]->get_usage_text(style)
 			+ (tail.empty() ? (tail) : (" " + tail));
+	}
+
+	detail::any visit(visitor & v) const override
+	{
+		return v.eval(
+			*this, std::make_tuple(parsers[0]->visit(v), parsers[1]->visit(v)));
+	}
+
+	// Extracts the value that the `visit` function gives the `visitor::eval`.
+	static const std::tuple<detail::any, detail::any> * visit_value(
+		const detail::any & a)
+	{
+		return detail::any_value<std::tuple<detail::any, detail::any>>(a);
 	}
 
 	protected:

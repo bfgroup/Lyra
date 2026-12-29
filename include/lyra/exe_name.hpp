@@ -9,6 +9,7 @@
 
 #include "lyra/detail/bound.hpp"
 #include "lyra/detail/tokens.hpp"
+#include "lyra/detail/utils.hpp"
 #include "lyra/option_style.hpp"
 #include "lyra/parser.hpp"
 #include "lyra/parser_result.hpp"
@@ -31,9 +32,14 @@ end::reference[] */
 class exe_name : public composable_parser<exe_name>
 {
 	public:
+	static constexpr std::size_t id_v = lyra::detail::
+		calc_name_key<'e', 'x', 'e', '_', 'n', 'a', 'm', 'e'>::value;
+
+	std::size_t id() const override { return id_v; }
+
 	exe_name()
 		: m_name(std::make_shared<std::string>("<executable>"))
-	{}
+	{ }
 
 	explicit exe_name(std::string & ref);
 

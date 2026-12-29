@@ -254,6 +254,8 @@ include::../examples/option_styles.cpp[tag=doc]
 
 include::../examples/option_termination.cpp[tag=doc]
 
+include::../include/lyra/ext/stdinfo.hpp[tag=ext]
+
 :leveloffset: -1
 
 == Reference
@@ -282,6 +284,11 @@ include::../include/lyra/val.hpp[tag=reference]
 
 === 1.9.0
 
+* *New*: Add `stdinfo` extension that generates JSON for the defined options.
+	-- _René Ferdinand Rivera Morell
+* *New*: Add ability to define value and flag options. Such that one can
+	indicate an action using some default value (i.e. `--opt [val]`).
+	-- _René Ferdinand Rivera Morell
 * Fix unsigned underflow in `ostream_printer::option()` padding.
 	-- _Ray Chern_
 

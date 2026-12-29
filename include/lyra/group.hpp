@@ -9,6 +9,7 @@
 #include "lyra/arguments.hpp"
 #include "lyra/detail/print.hpp"
 #include "lyra/detail/tokens.hpp"
+#include "lyra/detail/utils.hpp"
 #include "lyra/option_style.hpp"
 #include "lyra/parser.hpp"
 #include "lyra/parser_result.hpp"
@@ -36,6 +37,11 @@ end::reference[] */
 class group : public arguments
 {
 	public:
+	static constexpr std::size_t id_v
+		= lyra::detail::calc_name_key<'g', 'r', 'o', 'u', 'p'>::value;
+
+	std::size_t id() const override { return id_v; }
+
 	group();
 	group(const group & other);
 	explicit group(const std::function<void(const group &)> & f);
@@ -87,6 +93,17 @@ class group : public arguments
 		return make_clone<group>(this);
 	}
 
+	struct get_info_t
+	{
+		std::size_t min_cardinality;
+		std::size_t max_cardinality;
+	};
+
+	get_info_t get_info() const
+	{
+		return { m_cardinality.minimum, m_cardinality.maximum };
+	}
+
 	private:
 	std::function<void(const group &)> success_signal;
 	detail::parser_cardinality m_cardinality = { 0, 1 };
@@ -114,7 +131,7 @@ Default constructing a `group` does not register the success callback.
 end::reference[] */
 inline group::group()
 	: m_cardinality(0, 1)
-{}
+{ }
 
 /* tag::reference[]
 
@@ -131,7 +148,7 @@ inline group::group(const group & other)
 	: arguments(other)
 	, success_signal(other.success_signal)
 	, m_cardinality(other.m_cardinality)
-{}
+{ }
 
 /* tag::reference[]
 
@@ -149,7 +166,7 @@ function is called with the group to facilitate customization.
 end::reference[] */
 inline group::group(const std::function<void(const group &)> & f)
 	: success_signal(f)
-{}
+{ }
 
 /* tag::reference[]
 

@@ -37,6 +37,11 @@ end::reference[] */
 class opt : public bound_parser<opt>
 {
 	public:
+	static constexpr std::size_t id_v
+		= lyra::detail::calc_name_key<'o', 'p', 't'>::value;
+
+	std::size_t id() const override { return id_v; }
+
 	// Flag option ctors..
 
 	explicit opt(bool & ref);
@@ -44,14 +49,12 @@ class opt : public bound_parser<opt>
 	template <typename L>
 	explicit opt(L const & ref,
 		typename std::enable_if<detail::is_invocable<L>::value,
-			detail::ctor_lambda_e>::type
-		= detail::ctor_lambda_e::val);
+			detail::ctor_lambda_e>::type = detail::ctor_lambda_e::val);
 
 	template <typename L>
 	explicit opt(L && ref,
 		typename std::enable_if<detail::is_invocable<L>::value,
-			detail::ctor_lambda_e>::type
-		= detail::ctor_lambda_e::val);
+			detail::ctor_lambda_e>::type = detail::ctor_lambda_e::val);
 
 	// Value option ctors..
 
@@ -59,37 +62,63 @@ class opt : public bound_parser<opt>
 	opt(T & ref,
 		std::string const & hint,
 		typename std::enable_if<!detail::is_invocable<T>::value,
-			detail::ctor_ref_e>::type
-		= detail::ctor_ref_e::val);
+			detail::ctor_ref_e>::type = detail::ctor_ref_e::val);
 
 	template <typename L>
 	opt(L const & ref,
 		std::string const & hint,
 		typename std::enable_if<detail::is_invocable<L>::value,
-			detail::ctor_lambda_e>::type
-		= detail::ctor_lambda_e::val);
+			detail::ctor_lambda_e>::type = detail::ctor_lambda_e::val);
 
 	template <typename L>
 	opt(L && ref,
 		std::string const & hint,
 		typename std::enable_if<detail::is_invocable<L>::value,
-			detail::ctor_lambda_e>::type
-		= detail::ctor_lambda_e::val);
+			detail::ctor_lambda_e>::type = detail::ctor_lambda_e::val);
 
 	// Bound value ctors..
+
 	template <typename T>
 	explicit opt(detail::BoundVal<T> && val)
 		: bound_parser(val.move_to_shared())
-	{}
+	{ }
 	template <typename T>
 	explicit opt(detail::BoundVal<T> && val, std::string const & hint)
 		: bound_parser(val.move_to_shared(), hint)
-	{}
+	{ }
 
 	// Option specifications..
 
 	opt & name(const std::string & opt_name);
 	opt & operator[](std::string const & opt_name);
+
+	opt & flag(bool & ref);
+	template <typename L>
+	opt & flag(L const & ref,
+		typename std::enable_if<detail::is_invocable<L>::value,
+			detail::ctor_lambda_e>::type = detail::ctor_lambda_e::val);
+	template <typename L>
+	opt & flag(L && ref,
+		typename std::enable_if<detail::is_invocable<L>::value,
+			detail::ctor_lambda_e>::type = detail::ctor_lambda_e::val);
+
+	// Introspection..
+
+	struct get_info_t : bound_parser<opt>::get_info_t
+	{
+		get_info_t(bound_parser<opt>::get_info_t && i,
+			const std::vector<std::string> & names_)
+			: bound_parser<opt>::get_info_t(std::move(i))
+			, names(names_)
+		{ }
+
+		std::vector<std::string> names;
+	};
+
+	get_info_t get_info() const
+	{
+		return { bound_parser<opt>::get_info(), opt_names };
+	}
 
 	// Internal..
 
@@ -98,7 +127,7 @@ class opt : public bound_parser<opt>
 		std::string usage;
 		for (std::size_t o = 0; o < opt_names.size(); ++o)
 		{
-			if (o > 0) usage += "|";
+			if (o > 0) usage += '|';
 			usage += format_opt(opt_names[o], style);
 		}
 		if (!m_hint.empty()) usage += " <" + m_hint + ">";
@@ -128,7 +157,12 @@ class opt : public bound_parser<opt>
 			auto const & token = remainingTokens.option();
 			if (is_match(token.name, style))
 			{
-				if (m_ref->isFlag())
+				bool parse_as_flag = m_ref->isFlag();
+				if (!parse_as_flag && flag_ref)
+					// An option expecting a value that can also be a flag.
+					parse_as_flag = remainingTokens.value().type
+						== detail::token_type::unknown;
+				if (parse_as_flag)
 				{
 					if (remainingTokens.has_value_delimiter())
 					{
@@ -139,8 +173,8 @@ class opt : public bound_parser<opt>
 								+ remainingTokens.value().name + "'.");
 					}
 					remainingTokens.pop(token);
-					auto flagRef
-						= static_cast<detail::BoundFlagRefBase *>(m_ref.get());
+					auto flagRef = static_cast<detail::BoundFlagRefBase *>(
+						(flag_ref ? flag_ref : m_ref).get());
 					auto flag_result = flagRef->setFlag(true);
 					if (!flag_result) return parse_result(flag_result);
 					LYRA_PRINT_DEBUG(
@@ -221,6 +255,8 @@ class opt : public bound_parser<opt>
 
 	protected:
 	std::vector<std::string> opt_names;
+	// Reference for the option as a flag, when it can be both a flag and value.
+	std::shared_ptr<detail::BoundRef> flag_ref;
 
 	bool is_match(
 		std::string const & opt_name, const option_style & style) const
@@ -272,7 +308,13 @@ class opt : public bound_parser<opt>
 			if (!text.empty()) text += ", ";
 			text += format_opt(opt_name, style);
 		}
-		if (!m_hint.empty()) ((text += " <") += m_hint) += ">";
+		if (!m_hint.empty())
+		{
+			if (flag_ref)
+				((text += " [<") += m_hint) += ">]";
+			else
+				((text += " <") += m_hint) += '>';
+		}
 		p.option(style, text, m_description);
 	}
 };
@@ -308,14 +350,14 @@ option is present.
 end::reference[] */
 inline opt::opt(bool & ref)
 	: bound_parser(std::make_shared<detail::BoundFlagRef>(ref))
-{}
+{ }
 template <typename L>
 opt::opt(L const & ref,
 	typename std::enable_if<detail::is_invocable<L>::value,
 		detail::ctor_lambda_e>::type)
 	: bound_parser(std::make_shared<
 		  detail::BoundFlagLambda<typename detail::remove_cvref<L>::type>>(ref))
-{}
+{ }
 template <typename L>
 opt::opt(L && ref,
 	typename std::enable_if<detail::is_invocable<L>::value,
@@ -323,7 +365,7 @@ opt::opt(L && ref,
 	: bound_parser(std::make_shared<
 		  detail::BoundFlagLambda<typename detail::remove_cvref<L>::type>>(
 		  std::move(ref)))
-{}
+{ }
 
 /* tag::reference[]
 
@@ -353,21 +395,21 @@ opt::opt(T & ref,
 	typename std::enable_if<!detail::is_invocable<T>::value,
 		detail::ctor_ref_e>::type)
 	: bound_parser(ref, hint)
-{}
+{ }
 template <typename L>
 opt::opt(L const & ref,
 	std::string const & hint,
 	typename std::enable_if<detail::is_invocable<L>::value,
 		detail::ctor_lambda_e>::type)
 	: bound_parser(ref, hint)
-{}
+{ }
 template <typename L>
 opt::opt(L && ref,
 	std::string const & hint,
 	typename std::enable_if<detail::is_invocable<L>::value,
 		detail::ctor_lambda_e>::type)
 	: bound_parser(std::move(ref), hint)
-{}
+{ }
 
 /* tag::reference[]
 
@@ -403,6 +445,54 @@ inline opt & opt::name(const std::string & opt_name)
 inline opt & opt::operator[](const std::string & opt_name)
 {
 	return this->name(opt_name);
+}
+
+/* tag::reference[]
+
+[#lyra_opt_flag]
+=== `lyra::opt::flag`
+
+[source]
+----
+lyra::opt & lyra::opt::flag(bool & ref);
+
+template <typename L>
+lyra::opt & lyra::opt::opt(L const& ref);
+
+template <typename L>
+lyra::opt & lyra::opt::opt(L && ref);
+----
+
+Set a value option to optionally allow for it to be a flag option.
+
+end::reference[] */
+inline opt & opt::flag(bool & ref)
+{
+	if (!m_ref->isFlag())
+		flag_ref = std::make_shared<detail::BoundFlagRef>(ref);
+	return *this;
+}
+template <typename L>
+opt & opt::flag(L const & ref,
+	typename std::enable_if<detail::is_invocable<L>::value,
+		detail::ctor_lambda_e>::type)
+{
+	if (!m_ref->isFlag())
+		flag_ref = std::make_shared<
+			detail::BoundFlagLambda<typename detail::remove_cvref<L>::type>>(
+			ref);
+	return *this;
+}
+template <typename L>
+opt & opt::flag(L && ref,
+	typename std::enable_if<detail::is_invocable<L>::value,
+		detail::ctor_lambda_e>::type)
+{
+	if (!m_ref->isFlag())
+		flag_ref = std::make_shared<
+			detail::BoundFlagLambda<typename detail::remove_cvref<L>::type>>(
+			std::move(ref));
+	return *this;
 }
 
 } // namespace lyra

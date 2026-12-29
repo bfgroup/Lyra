@@ -8,6 +8,7 @@
 
 #include "lyra/arg.hpp"
 #include "lyra/args.hpp"
+#include "lyra/arguments.hpp"
 #include "lyra/cli.hpp"
 #include "lyra/help.hpp"
 #include "lyra/opt.hpp"
@@ -34,9 +35,12 @@ errors and reporting problems.
 */ // end::reference[]
 class main final : protected cli
 {
-	bool show_help = false;
-
 	public:
+	static constexpr std::size_t id_v
+		= lyra::detail::calc_name_key<'m', 'a', 'i', 'n'>::value;
+
+	virtual std::size_t id() const { return id_v; }
+
 	explicit main(const std::string & text = "");
 
 	template <typename T>
@@ -71,6 +75,16 @@ class main final : protected cli
 	{
 		cli::style(style);
 		return *this;
+	}
+
+	using cli::visit;
+
+	private:
+	bool show_help = false;
+
+	inline friend arguments & as_arguments(main & a)
+	{
+		return static_cast<arguments &>(a);
 	}
 };
 

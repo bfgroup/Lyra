@@ -7,6 +7,7 @@
 #ifndef LYRA_HELP_HPP
 #define LYRA_HELP_HPP
 
+#include "lyra/detail/utils.hpp"
 #include "lyra/opt.hpp"
 #include "lyra/option_style.hpp"
 #include "lyra/parser.hpp"
@@ -32,6 +33,11 @@ The option accepts `-?`, `-h`, and `--help` as allowed option names.
 class help : public opt
 {
 	public:
+	static constexpr std::size_t id_v
+		= lyra::detail::calc_name_key<'h', 'e', 'l', 'p'>::value;
+
+	std::size_t id() const override { return id_v; }
+
 	help(bool & showHelpFlag)
 		: opt([&](bool flag) {
 			showHelpFlag = flag;
@@ -49,16 +55,13 @@ class help : public opt
 
 	std::string get_description_text(const option_style &) const override
 	{
-		return description_text;
+		return m_description;
 	}
 
 	std::unique_ptr<parser> clone() const override
 	{
 		return make_clone<help>(this);
 	}
-
-	private:
-	std::string description_text;
 };
 
 /* tag::reference[]
@@ -74,7 +77,7 @@ and "Options, arguments" sections.
 end::reference[] */
 inline help & help::description(const std::string & text)
 {
-	description_text = text;
+	this->opt::help(text);
 	return *this;
 }
 

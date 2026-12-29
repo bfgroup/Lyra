@@ -38,7 +38,9 @@
 #ifndef LYRA_DETAIL_TRAIT_UTILS_HPP
 #define LYRA_DETAIL_TRAIT_UTILS_HPP
 
+#include <cstddef>
 #include <type_traits>
+#include <typeinfo>
 
 namespace lyra { namespace detail {
 
@@ -65,10 +67,10 @@ struct is_invocable
 
 template <class T, template <class...> class Primary>
 struct is_specialization_of : std::false_type
-{};
+{ };
 template <template <class...> class Primary, class... Args>
 struct is_specialization_of<Primary<Args...>, Primary> : std::true_type
-{};
+{ };
 
 template <typename C>
 struct is_character
@@ -84,6 +86,28 @@ struct is_character
 		|| std::is_same<char16_t, bare_t>::value
 		|| std::is_same<char32_t, bare_t>::value;
 };
+
+namespace hash_code_detail {
+template <typename B>
+std::size_t discriminator()
+{
+	static std::size_t d = 0;
+	auto r = ((&d) - (static_cast<decltype(&d)>(0)));
+	return r;
+}
+} // namespace hash_code_detail
+
+template <typename T>
+std::size_t hash_code()
+{
+	using bare_t = typename remove_cvref<T>::type;
+#if defined(__cpp_constexpr) && (__cpp_constexpr >= 201907L) \
+	&& (defined(__GXX_RTTI) || defined(_CPPRTTI))
+	return typeid(bare_t).hash_code();
+#else
+	return hash_code_detail::discriminator<bare_t>();
+#endif
+}
 
 }} // namespace lyra::detail
 
@@ -576,6 +600,7 @@ struct BoundRef : NonCopyable
 
 	virtual size_t get_value_count() const { return 0; }
 	virtual std::string get_value(size_t) const { return ""; }
+	virtual std::size_t get_value_type_hash_code() const { return 0; }
 };
 
 struct BoundValueRefBase : BoundRef
@@ -613,6 +638,11 @@ struct BoundValueRef : BoundValueRefBase
 			return text;
 		}
 		return "";
+	}
+
+	std::size_t get_value_type_hash_code() const override
+	{
+		return detail::hash_code<T>();
 	}
 };
 
@@ -667,6 +697,11 @@ struct BoundFlagRef : BoundFlagRefBase
 	{
 		if (i == 0) return m_ref ? "true" : "false";
 		return "";
+	}
+
+	std::size_t get_value_type_hash_code() const override
+	{
+		return detail::hash_code<bool>();
 	}
 };
 
@@ -1329,6 +1364,408 @@ class token_iterator
 
 #endif
 
+#ifndef LYRA_DETAIL_UTILS_HPP
+#define LYRA_DETAIL_UTILS_HPP
+
+namespace lyra { namespace detail {
+
+template <char C, unsigned S = 2166136261>
+struct fnv1a
+{
+	static constexpr unsigned value = (S * 16777619) ^ C;
+};
+
+template <char C0, char... Cn>
+struct calc_name_key
+{
+	static constexpr unsigned value
+		= fnv1a<C0, calc_name_key<Cn...>::value>::value;
+};
+
+template <char C0>
+struct calc_name_key<C0>
+{
+	static constexpr unsigned value = fnv1a<C0>::value;
+};
+
+}} // namespace lyra::detail
+
+#if defined(__cpp_lib_any)
+#	include <any>
+namespace lyra { namespace detail {
+using any = std::any;
+template <typename T>
+T * any_value(any & a)
+{
+	return std::any_cast<T>(&a);
+}
+template <typename T>
+const T * any_value(const any & a)
+{
+	return std::any_cast<const T>(&a);
+}
+}} // namespace lyra::detail
+#else
+/**
+ * Port of boost::any for C++11 compilers.
+ * See http://www.boost.org/libs/any for Documentation.
+ *
+ * See also:
+ *   + http://en.cppreference.com/w/cpp/any
+ *   + http://en.cppreference.com/w/cpp/experimental/any
+ *   + http://www.open-std.org/jtc1/sc22/wg21/docs/papers/2015/n4562.html#any
+ *   + https://cplusplus.github.io/LWG/lwg-active.html#2509
+ *
+ * Copyright Kevlin Henney, 2000, 2001, 2002. All rights reserved.
+ * Copyright Claudio Fantacci, 2018. All rights reserved.
+ * Copyright René Ferdinand Rivera Morell, 2026
+ *
+ * what:  variant type boost::any
+ * who:   contributed by Kevlin Henney,
+ *        with features contributed and bugs found by Antony Polukhin, Ed Brey,
+ * Mark Rodgers, Peter Dimov and James Curran, with C++11 compiler port by
+ * Claudio Fantacci when:  July 2001, April 2013 - May 2013, September 2018
+ * Changes to not rely on RTTI by René Ferdinand Rivera Morell.
+ *
+ * Distributed under the Boost Software License, Version 1.0.
+ * (See accompanying file LICENSE.md or copy at
+ * http://www.boost.org/LICENSE_1_0.txt)
+ */
+
+#ifndef LYRA_DETAIL_ANY_HPP
+#define LYRA_DETAIL_ANY_HPP
+
+
+#include <algorithm>
+#include <cstddef>
+#include <memory>
+#include <type_traits>
+
+namespace lyra { namespace detail { namespace libanyboost {
+
+/**
+ * The class any describes a type-safe container for single values of any type.
+ * An object of class any stores an instance of any type that satisfies the
+ * constructor requirements or is empty, and this is referred to as the state
+ * of the class any object. The stored instance is called the contained object.
+ * Two states are equivalent if they are either both empty or if both are not
+ * empty and if the contained objects are equivalent.
+ * The non-member any_cast functions provide type-safe access to the contained
+ * object.
+ */
+class any final
+{
+	public:
+	/**
+	 * Constructs an empty object.
+	 */
+	any() noexcept
+		: content(nullptr)
+	{ }
+
+	/**
+	 * Copies content of other into a new instance, so that any content is
+	 * equivalent in both type and value to those of other prior to the
+	 * constructor call, or empty if other is empty.
+	 */
+	any(const any & other)
+		: content(other.content ? other.content->clone() : nullptr)
+	{ }
+
+	/**
+	 * Moves content of other into a new instance, so that any content is
+	 * equivalent in both type and value to those of other prior to the
+	 * constructor call, or empty if other is empty.
+	 */
+	any(any && other) noexcept
+		: content(other.content)
+	{
+		other.content = nullptr;
+	}
+
+	/**
+	 * Constructs an object with initial content an object of type
+	 * std::decay_t<ValueType>, direct-initialized from
+	 * std::forward<ValueType>(value). If
+	 * std::is_copy_constructible<std::decay_t<ValueType>>::value is false, the
+	 * program is ill-formed.
+	 */
+	template <typename ValueType>
+	any(const ValueType & value)
+		: content(new holder<typename std::remove_cv<
+				  typename std::decay<const ValueType>::type>::type>(value))
+	{ }
+
+	/**
+	 * Constructs an object with initial content an object of type
+	 * std::decay_t<ValueType>, direct-initialized from
+	 * std::forward<ValueType>(value). If
+	 * std::is_copy_constructible<std::decay_t<ValueType>>::value is false, the
+	 * program is ill-formed.
+	 */
+	template <typename ValueType>
+	any(ValueType && value,
+		typename std::enable_if<
+			!std::is_same<any &, ValueType>::value>::type * = nullptr,
+		typename std::enable_if<
+			!std::is_const<ValueType>::value>::type * = nullptr)
+		: content(new holder<typename std::decay<ValueType>::type>(
+			  static_cast<ValueType &&>(value)))
+	{ }
+
+	/**
+	 * Destruct the object.
+	 */
+	~any() noexcept { delete content; }
+
+	/**
+	 * Assigns contents to the contained value.
+	 * Assigns by copying the state of rhs, as if by any(rhs).swap(*this).
+	 *
+	 * @param rhs object whose contained value to assign
+	 */
+	any & operator=(const any & rhs)
+	{
+		any(rhs).swap(*this);
+		return *this;
+	}
+
+	/**
+	 * Assigns contents to the contained value.
+	 * Assigns by moving the state of rhs, as if by
+	 * any(std::move(rhs)).swap(*this). rhs is left in a valid but unspecified
+	 * state after the assignment.
+	 *
+	 * @param rhs object whose contained value to assign
+	 */
+	any & operator=(any && rhs) noexcept
+	{
+		rhs.swap(*this);
+		any().swap(rhs);
+		return *this;
+	}
+
+	/**
+	 * Assigns contents to the contained value.
+	 * Assigns the type and value of rhs, as if by
+	 * any(std::forward<ValueType>(rhs)).swap(*this). This overload only
+	 * participates in overload resolution if std::decay_t<ValueType> is not the
+	 * same type as any and
+	 * std::is_copy_constructible_v<std::decay_t<ValueType>> is true.
+	 *
+	 * @param rhs object whose contained value to assign
+	 */
+	template <class ValueType>
+	any & operator=(ValueType && rhs)
+	{
+		any(static_cast<ValueType &&>(rhs)).swap(*this);
+		return *this;
+	}
+
+	/**
+	 * If not empty, destroys the contained object.
+	 */
+	void reset() noexcept { any().swap(*this); }
+
+	/**
+	 * Swaps the content of two any objects.
+	 *
+	 * @param other object to swap with
+	 */
+	any & swap(any & rhs) noexcept
+	{
+		std::swap(content, rhs.content);
+		return *this;
+	}
+
+	/**
+	 * Checks whether the object contains a value.
+	 *
+	 * @return true if instance contains a value, otherwise false.
+	 */
+	bool has_value() const noexcept { return content; }
+
+	std::size_t hash_code() const noexcept
+	{
+		return content ? content->hash_code() : 0;
+	}
+
+	private:
+	class placeholder
+	{
+		public:
+		virtual ~placeholder() { }
+
+		public:
+		virtual placeholder * clone() const = 0;
+
+		virtual std::size_t hash_code() const = 0;
+	};
+
+	template <typename T>
+	static std::size_t type_hash()
+	{
+		static std::size_t discriminator = 0;
+		auto r
+			= ((&discriminator) - (static_cast<decltype(&discriminator)>(0)));
+		return r;
+	}
+
+	template <typename ValueType>
+	class holder : public placeholder
+	{
+		public:
+		holder(const ValueType & value)
+			: held(value)
+		{ }
+
+		holder(ValueType && value)
+			: held(static_cast<ValueType &&>(value))
+		{ }
+
+		virtual placeholder * clone() const { return new holder(held); }
+
+		std::size_t hash_code() const override
+		{
+			return lyra::detail::hash_code<ValueType>();
+		}
+
+		ValueType held;
+
+		private:
+		using discriminant_t = typename std::remove_cv<
+			typename std::remove_reference<ValueType>::type>::type;
+		holder & operator=(const holder &);
+	};
+
+	private:
+	template <typename ValueType>
+	friend ValueType * any_cast(any *) noexcept;
+
+	placeholder * content;
+};
+
+/**
+ * Overloads the std::swap algorithm for std::any. Swaps the content of two any
+ * objects by calling lhs.swap(rhs).
+ *
+ * @param lhs objects to swap
+ * @param rhs objects to swap
+ */
+inline void swap(any & lhs, any & rhs) noexcept { lhs.swap(rhs); }
+
+/**
+ * Performs type-safe access to the contained object.
+ *
+ * Throws libanyboost::bad_any_cast if the typeid of the requested
+ * ValueType does not match that of the contents of operand.
+ *
+ * @param operand target any object
+ */
+template <typename ValueType>
+ValueType * any_cast(any * operand) noexcept
+{
+	if (!operand
+		|| operand->hash_code() != lyra::detail::hash_code<ValueType>())
+		return nullptr;
+	return std::addressof(
+		static_cast<any::holder<typename std::remove_cv<ValueType>::type> *>(
+			operand->content)
+			->held);
+}
+
+/**
+ * Performs type-safe access to the contained object.
+ *
+ * Returns nullptr if the type of the requested
+ * ValueType does not match that of the contents of operand.
+ *
+ * @param operand target any object
+ */
+template <typename ValueType>
+const ValueType * any_cast(const any * operand) noexcept
+{
+	return any_cast<ValueType>(const_cast<any *>(operand));
+}
+
+/**
+ * Performs type-safe access to the contained object.
+ *
+ * Throws std::bad_cast if the type of the requested
+ * ValueType does not match that of the contents of operand.
+ *
+ * @param operand target any object
+ */
+template <typename ValueType>
+ValueType any_cast(any & operand)
+{
+	using nonref = typename std::remove_reference<ValueType>::type;
+
+	nonref * result = any_cast<nonref>(std::addressof(operand));
+	if (!result) throw std::bad_cast();
+
+	using ref_type =
+		typename std::conditional<std::is_reference<ValueType>::value,
+			ValueType,
+			typename std::add_lvalue_reference<ValueType>::type>::type;
+
+	return static_cast<ref_type>(*result);
+}
+
+/**
+ * Performs type-safe access to the contained object.
+ *
+ * Throws std::bad_cast if the typeid of the requested
+ * ValueType does not match that of the contents of operand.
+ *
+ * @param operand target any object
+ */
+template <typename ValueType>
+ValueType any_cast(const any & operand)
+{
+	using nonref = typename std::remove_reference<ValueType>::type;
+	return any_cast<const nonref &>(const_cast<any &>(operand));
+}
+
+/**
+ * Performs type-safe access to the contained object.
+ *
+ * Throws std::bad_cast if the typeid of the requested
+ * ValueType does not match that of the contents of operand.
+ *
+ * @param operand target any object
+ */
+template <typename ValueType>
+ValueType any_cast(any && operand)
+{
+	static_assert(std::is_rvalue_reference<ValueType &&>::value
+			|| std::is_const<
+				typename std::remove_reference<ValueType>::type>::value,
+		"any_cast shall not be used for getting nonconst references to temporary objects");
+
+	return any_cast<ValueType>(operand);
+}
+
+}}} // namespace lyra::detail::libanyboost
+
+#endif
+namespace lyra { namespace detail {
+using any = libanyboost::any;
+template <typename T>
+T * any_value(any & a)
+{
+	return libanyboost::any_cast<T>(&a);
+}
+template <typename T>
+const T * any_value(const any & a)
+{
+	return libanyboost::any_cast<const T>(&a);
+}
+}} // namespace lyra::detail
+#endif
+
+#endif
+
 #ifndef LYRA_PARSER_HPP
 #define LYRA_PARSER_HPP
 
@@ -1350,6 +1787,7 @@ struct choices_base
 {
 	virtual ~choices_base() = default;
 	virtual parser_result contains_value(std::string const & val) const = 0;
+	virtual std::string to_string() const { return "?"; }
 };
 
 /*
@@ -1389,7 +1827,7 @@ struct choices_set : choices_base
 				+ "' not expected. Allowed values are: " + this->to_string());
 	}
 
-	std::string to_string() const
+	std::string to_string() const override
 	{
 		std::string text;
 		for (const T & val : values)
@@ -1618,6 +2056,8 @@ inline std::unique_ptr<printer> make_printer(std::ostream & os_)
 #include <memory>
 #include <numeric>
 #include <string>
+#include <utility>
+#include <vector>
 
 namespace lyra {
 
@@ -1739,6 +2179,11 @@ end::reference[] */
 class parser
 {
 	public:
+	static constexpr std::size_t id_v
+		= lyra::detail::calc_name_key<'p', 'a', 'r', 's', 'e', 'r'>::value;
+
+	virtual std::size_t id() const { return id_v; }
+
 	virtual std::string get_usage_text(const option_style &) const
 	{
 		return "";
@@ -1783,6 +2228,19 @@ class parser
 	virtual void print_help_text_details(printer &, const option_style &) const
 	{ }
 
+	struct visitor
+	{
+		virtual detail::any eval(
+			const parser & /* context */, detail::any && result)
+		{
+			return std::move(result);
+		}
+	};
+
+	virtual detail::any visit(visitor & v) const { return v.eval(*this, { }); }
+
+	static const void * visit_value(const detail::any &) { return nullptr; }
+
 	protected:
 	virtual void print_help_text(printer & p, const option_style & style) const
 	{
@@ -1814,7 +2272,8 @@ class parser
 		if (style.options_print_order
 			!= option_style::opt_print_order::per_declaration)
 		{
-			std::vector<std::size_t> order_index( static_cast<std::size_t>(std::distance(b, e)) );
+			std::vector<std::size_t> order_index(
+				static_cast<std::size_t>(std::distance(b, e)));
 			std::iota(order_index.begin(), order_index.end(), 0);
 			std::stable_sort(order_index.begin(), order_index.end(),
 				[&](std::size_t i, std::size_t j) {
@@ -1824,7 +2283,8 @@ class parser
 						pa.get_print_order_key(style),
 						pb.get_print_order_key(style));
 				});
-			for (auto i : order_index) f(style, **(b + static_cast<std::ptrdiff_t>(i)));
+			for (auto i : order_index)
+				f(style, **(b + static_cast<std::ptrdiff_t>(i)));
 		}
 		else
 		{
@@ -1992,6 +2452,22 @@ class bound_parser : public composable_parser<Derived>
 	std::string get_value(std::size_t i) const override
 	{
 		return m_ref->get_value(i);
+	}
+
+
+	struct get_info_t
+	{
+		std::string hint;
+		std::string description;
+		std::size_t min_cardinality;
+		std::size_t max_cardinality;
+		std::size_t value_type_hash_code;
+	};
+
+	get_info_t get_info() const
+	{
+		return { m_hint, m_description, m_cardinality.minimum,
+			m_cardinality.maximum, m_ref->get_value_type_hash_code() };
 	}
 };
 
@@ -2291,6 +2767,11 @@ Is-a <<lyra_bound_parser>>.
 class arg : public bound_parser<arg>
 {
 	public:
+	static constexpr std::size_t id_v
+		= lyra::detail::calc_name_key<'a', 'r', 'g'>::value;
+
+	std::size_t id() const override { return id_v; }
+
 	template <typename Value>
 	arg(Value && val, std::string const & hint)
 		: bound_parser(std::forward<Value>(val), hint)
@@ -2455,6 +2936,11 @@ p.add_argument(lyra::opt(where, "where").name("--where")
 class arguments : public parser
 {
 	public:
+	static constexpr std::size_t id_v = lyra::detail::
+		calc_name_key<'a', 'r', 'g', 'u', 'm', 'e', 'n', 't', 's'>::value;
+
+	std::size_t id() const override { return id_v; }
+
 	enum evaluation : char
 	{
 		eval_any = 0,
@@ -2494,6 +2980,19 @@ class arguments : public parser
 
 	template <typename T>
 	T & get(std::size_t i);
+
+	detail::any visit(visitor & v) const override
+	{
+		std::vector<detail::any> sub_eval;
+		sub_eval.reserve(parsers.size());
+		for (auto & sub : parsers) sub_eval.push_back(sub->visit(v));
+		return v.eval(*this, sub_eval);
+	}
+
+	static const std::vector<detail::any> * visit_value(const detail::any & a)
+	{
+		return detail::any_value<std::vector<detail::any>>(a);
+	}
 
 
 	std::string get_usage_text(const option_style & style) const override
@@ -3230,9 +3729,14 @@ end::reference[] */
 class exe_name : public composable_parser<exe_name>
 {
 	public:
+	static constexpr std::size_t id_v = lyra::detail::
+		calc_name_key<'e', 'x', 'e', '_', 'n', 'a', 'm', 'e'>::value;
+
+	std::size_t id() const override { return id_v; }
+
 	exe_name()
 		: m_name(std::make_shared<std::string>("<executable>"))
-	{}
+	{ }
 
 	explicit exe_name(std::string & ref);
 
@@ -3388,6 +3892,11 @@ end::reference[] */
 class group : public arguments
 {
 	public:
+	static constexpr std::size_t id_v
+		= lyra::detail::calc_name_key<'g', 'r', 'o', 'u', 'p'>::value;
+
+	std::size_t id() const override { return id_v; }
+
 	group();
 	group(const group & other);
 	explicit group(const std::function<void(const group &)> & f);
@@ -3437,6 +3946,17 @@ class group : public arguments
 		return make_clone<group>(this);
 	}
 
+	struct get_info_t
+	{
+		std::size_t min_cardinality;
+		std::size_t max_cardinality;
+	};
+
+	get_info_t get_info() const
+	{
+		return { m_cardinality.minimum, m_cardinality.maximum };
+	}
+
 	private:
 	std::function<void(const group &)> success_signal;
 	detail::parser_cardinality m_cardinality = { 0, 1 };
@@ -3464,7 +3984,7 @@ Default constructing a `group` does not register the success callback.
 end::reference[] */
 inline group::group()
 	: m_cardinality(0, 1)
-{}
+{ }
 
 /* tag::reference[]
 
@@ -3481,7 +4001,7 @@ inline group::group(const group & other)
 	: arguments(other)
 	, success_signal(other.success_signal)
 	, m_cardinality(other.m_cardinality)
-{}
+{ }
 
 /* tag::reference[]
 
@@ -3499,7 +4019,7 @@ function is called with the group to facilitate customization.
 end::reference[] */
 inline group::group(const std::function<void(const group &)> & f)
 	: success_signal(f)
-{}
+{ }
 
 /* tag::reference[]
 
@@ -3607,6 +4127,14 @@ cli.add_argument(lyra::opt(where, "where").name("--where")
 class cli : protected arguments
 {
 	public:
+	static constexpr std::size_t id_v
+		= lyra::detail::calc_name_key<'c', 'l', 'i'>::value;
+
+	std::size_t id() const override { return id_v; }
+
+	using arguments::visit_value;
+	using arguments::visit;
+
 	cli() = default;
 
 	cli(const cli & other);
@@ -3716,6 +4244,12 @@ class cli : protected arguments
 			return m_exeName.name() + " " + arguments::get_usage_text(style);
 		else
 			return "";
+	}
+
+	private:
+	inline friend arguments & as_arguments(cli & a)
+	{
+		return static_cast<arguments &>(a);
 	}
 };
 
@@ -4013,12 +4547,26 @@ end::reference[] */
 class literal : public parser
 {
 	public:
+	static constexpr std::size_t id_v
+		= lyra::detail::calc_name_key<'l', 'i', 't', 'e', 'r', 'a', 'l'>::value;
+
+	std::size_t id() const override { return id_v; }
+
 	literal(std::string const & n);
 
 	literal & help(const std::string & help_description_text);
 	literal & operator()(std::string const & help_description_text);
 
 	detail::parser_cardinality cardinality() const override { return { 1, 1 }; }
+
+
+	struct get_info_t
+	{
+		std::string hint;
+		std::string description;
+	};
+
+	get_info_t get_info() const { return { name, description }; }
 
 
 	std::string get_usage_text(const option_style &) const override
@@ -4098,7 +4646,7 @@ Constructs the literal with the name of the token to match.
 end::reference[] */
 inline literal::literal(std::string const & n)
 	: name(n)
-{}
+{ }
 
 /* tag::reference[]
 
@@ -4138,6 +4686,8 @@ inline literal & literal::operator()(std::string const & help_description_text)
 #include <cstddef>
 #include <functional>
 #include <string>
+#include <tuple>
+#include <vector>
 
 namespace lyra {
 
@@ -4174,6 +4724,11 @@ Is-a <<lyra_group>>.
 class command : public group
 {
 	public:
+	static constexpr std::size_t id_v
+		= lyra::detail::calc_name_key<'c', 'o', 'm', 'm', 'a', 'n', 'd'>::value;
+
+	std::size_t id() const override { return id_v; }
+
 	explicit command(const std::string & n);
 	command(
 		const std::string & n, const std::function<void(const group &)> & f);
@@ -4215,6 +4770,18 @@ class command : public group
 		auto tail = parsers[1]->get_usage_text(style);
 		return parsers[0]->get_usage_text(style)
 			+ (tail.empty() ? (tail) : (" " + tail));
+	}
+
+	detail::any visit(visitor & v) const override
+	{
+		return v.eval(
+			*this, std::make_tuple(parsers[0]->visit(v), parsers[1]->visit(v)));
+	}
+
+	static const std::tuple<detail::any, detail::any> * visit_value(
+		const detail::any & a)
+	{
+		return detail::any_value<std::tuple<detail::any, detail::any>>(a);
 	}
 
 	protected:
@@ -4392,55 +4959,83 @@ end::reference[] */
 class opt : public bound_parser<opt>
 {
 	public:
+	static constexpr std::size_t id_v
+		= lyra::detail::calc_name_key<'o', 'p', 't'>::value;
+
+	std::size_t id() const override { return id_v; }
+
 
 	explicit opt(bool & ref);
 
 	template <typename L>
 	explicit opt(L const & ref,
 		typename std::enable_if<detail::is_invocable<L>::value,
-			detail::ctor_lambda_e>::type
-		= detail::ctor_lambda_e::val);
+			detail::ctor_lambda_e>::type = detail::ctor_lambda_e::val);
 
 	template <typename L>
 	explicit opt(L && ref,
 		typename std::enable_if<detail::is_invocable<L>::value,
-			detail::ctor_lambda_e>::type
-		= detail::ctor_lambda_e::val);
+			detail::ctor_lambda_e>::type = detail::ctor_lambda_e::val);
 
 
 	template <typename T>
 	opt(T & ref,
 		std::string const & hint,
 		typename std::enable_if<!detail::is_invocable<T>::value,
-			detail::ctor_ref_e>::type
-		= detail::ctor_ref_e::val);
+			detail::ctor_ref_e>::type = detail::ctor_ref_e::val);
 
 	template <typename L>
 	opt(L const & ref,
 		std::string const & hint,
 		typename std::enable_if<detail::is_invocable<L>::value,
-			detail::ctor_lambda_e>::type
-		= detail::ctor_lambda_e::val);
+			detail::ctor_lambda_e>::type = detail::ctor_lambda_e::val);
 
 	template <typename L>
 	opt(L && ref,
 		std::string const & hint,
 		typename std::enable_if<detail::is_invocable<L>::value,
-			detail::ctor_lambda_e>::type
-		= detail::ctor_lambda_e::val);
+			detail::ctor_lambda_e>::type = detail::ctor_lambda_e::val);
+
 
 	template <typename T>
 	explicit opt(detail::BoundVal<T> && val)
 		: bound_parser(val.move_to_shared())
-	{}
+	{ }
 	template <typename T>
 	explicit opt(detail::BoundVal<T> && val, std::string const & hint)
 		: bound_parser(val.move_to_shared(), hint)
-	{}
+	{ }
 
 
 	opt & name(const std::string & opt_name);
 	opt & operator[](std::string const & opt_name);
+
+	opt & flag(bool & ref);
+	template <typename L>
+	opt & flag(L const & ref,
+		typename std::enable_if<detail::is_invocable<L>::value,
+			detail::ctor_lambda_e>::type = detail::ctor_lambda_e::val);
+	template <typename L>
+	opt & flag(L && ref,
+		typename std::enable_if<detail::is_invocable<L>::value,
+			detail::ctor_lambda_e>::type = detail::ctor_lambda_e::val);
+
+
+	struct get_info_t : bound_parser<opt>::get_info_t
+	{
+		get_info_t(bound_parser<opt>::get_info_t && i,
+			const std::vector<std::string> & names_)
+			: bound_parser<opt>::get_info_t(std::move(i))
+			, names(names_)
+		{ }
+
+		std::vector<std::string> names;
+	};
+
+	get_info_t get_info() const
+	{
+		return { bound_parser<opt>::get_info(), opt_names };
+	}
 
 
 	std::string get_usage_text(const option_style & style) const override
@@ -4448,7 +5043,7 @@ class opt : public bound_parser<opt>
 		std::string usage;
 		for (std::size_t o = 0; o < opt_names.size(); ++o)
 		{
-			if (o > 0) usage += "|";
+			if (o > 0) usage += '|';
 			usage += format_opt(opt_names[o], style);
 		}
 		if (!m_hint.empty()) usage += " <" + m_hint + ">";
@@ -4478,7 +5073,11 @@ class opt : public bound_parser<opt>
 			auto const & token = remainingTokens.option();
 			if (is_match(token.name, style))
 			{
-				if (m_ref->isFlag())
+				bool parse_as_flag = m_ref->isFlag();
+				if (!parse_as_flag && flag_ref)
+					parse_as_flag = remainingTokens.value().type
+						== detail::token_type::unknown;
+				if (parse_as_flag)
 				{
 					if (remainingTokens.has_value_delimiter())
 					{
@@ -4489,8 +5088,8 @@ class opt : public bound_parser<opt>
 								+ remainingTokens.value().name + "'.");
 					}
 					remainingTokens.pop(token);
-					auto flagRef
-						= static_cast<detail::BoundFlagRefBase *>(m_ref.get());
+					auto flagRef = static_cast<detail::BoundFlagRefBase *>(
+						(flag_ref ? flag_ref : m_ref).get());
 					auto flag_result = flagRef->setFlag(true);
 					if (!flag_result) return parse_result(flag_result);
 					LYRA_PRINT_DEBUG(
@@ -4569,6 +5168,7 @@ class opt : public bound_parser<opt>
 
 	protected:
 	std::vector<std::string> opt_names;
+	std::shared_ptr<detail::BoundRef> flag_ref;
 
 	bool is_match(
 		std::string const & opt_name, const option_style & style) const
@@ -4620,7 +5220,13 @@ class opt : public bound_parser<opt>
 			if (!text.empty()) text += ", ";
 			text += format_opt(opt_name, style);
 		}
-		if (!m_hint.empty()) ((text += " <") += m_hint) += ">";
+		if (!m_hint.empty())
+		{
+			if (flag_ref)
+				((text += " [<") += m_hint) += ">]";
+			else
+				((text += " <") += m_hint) += '>';
+		}
 		p.option(style, text, m_description);
 	}
 };
@@ -4656,14 +5262,14 @@ option is present.
 end::reference[] */
 inline opt::opt(bool & ref)
 	: bound_parser(std::make_shared<detail::BoundFlagRef>(ref))
-{}
+{ }
 template <typename L>
 opt::opt(L const & ref,
 	typename std::enable_if<detail::is_invocable<L>::value,
 		detail::ctor_lambda_e>::type)
 	: bound_parser(std::make_shared<
 		  detail::BoundFlagLambda<typename detail::remove_cvref<L>::type>>(ref))
-{}
+{ }
 template <typename L>
 opt::opt(L && ref,
 	typename std::enable_if<detail::is_invocable<L>::value,
@@ -4671,7 +5277,7 @@ opt::opt(L && ref,
 	: bound_parser(std::make_shared<
 		  detail::BoundFlagLambda<typename detail::remove_cvref<L>::type>>(
 		  std::move(ref)))
-{}
+{ }
 
 /* tag::reference[]
 
@@ -4701,21 +5307,21 @@ opt::opt(T & ref,
 	typename std::enable_if<!detail::is_invocable<T>::value,
 		detail::ctor_ref_e>::type)
 	: bound_parser(ref, hint)
-{}
+{ }
 template <typename L>
 opt::opt(L const & ref,
 	std::string const & hint,
 	typename std::enable_if<detail::is_invocable<L>::value,
 		detail::ctor_lambda_e>::type)
 	: bound_parser(ref, hint)
-{}
+{ }
 template <typename L>
 opt::opt(L && ref,
 	std::string const & hint,
 	typename std::enable_if<detail::is_invocable<L>::value,
 		detail::ctor_lambda_e>::type)
 	: bound_parser(std::move(ref), hint)
-{}
+{ }
 
 /* tag::reference[]
 
@@ -4753,6 +5359,54 @@ inline opt & opt::operator[](const std::string & opt_name)
 	return this->name(opt_name);
 }
 
+/* tag::reference[]
+
+[#lyra_opt_flag]
+=== `lyra::opt::flag`
+
+[source]
+----
+lyra::opt & lyra::opt::flag(bool & ref);
+
+template <typename L>
+lyra::opt & lyra::opt::opt(L const& ref);
+
+template <typename L>
+lyra::opt & lyra::opt::opt(L && ref);
+----
+
+Set a value option to optionally allow for it to be a flag option.
+
+end::reference[] */
+inline opt & opt::flag(bool & ref)
+{
+	if (!m_ref->isFlag())
+		flag_ref = std::make_shared<detail::BoundFlagRef>(ref);
+	return *this;
+}
+template <typename L>
+opt & opt::flag(L const & ref,
+	typename std::enable_if<detail::is_invocable<L>::value,
+		detail::ctor_lambda_e>::type)
+{
+	if (!m_ref->isFlag())
+		flag_ref = std::make_shared<
+			detail::BoundFlagLambda<typename detail::remove_cvref<L>::type>>(
+			ref);
+	return *this;
+}
+template <typename L>
+opt & opt::flag(L && ref,
+	typename std::enable_if<detail::is_invocable<L>::value,
+		detail::ctor_lambda_e>::type)
+{
+	if (!m_ref->isFlag())
+		flag_ref = std::make_shared<
+			detail::BoundFlagLambda<typename detail::remove_cvref<L>::type>>(
+			std::move(ref));
+	return *this;
+}
+
 } // namespace lyra
 
 #endif
@@ -4777,6 +5431,11 @@ The option accepts `-?`, `-h`, and `--help` as allowed option names.
 class help : public opt
 {
 	public:
+	static constexpr std::size_t id_v
+		= lyra::detail::calc_name_key<'h', 'e', 'l', 'p'>::value;
+
+	std::size_t id() const override { return id_v; }
+
 	help(bool & showHelpFlag)
 		: opt([&](bool flag) {
 			showHelpFlag = flag;
@@ -4794,16 +5453,13 @@ class help : public opt
 
 	std::string get_description_text(const option_style &) const override
 	{
-		return description_text;
+		return m_description;
 	}
 
 	std::unique_ptr<parser> clone() const override
 	{
 		return make_clone<help>(this);
 	}
-
-	private:
-	std::string description_text;
 };
 
 /* tag::reference[]
@@ -4819,7 +5475,7 @@ and "Options, arguments" sections.
 end::reference[] */
 inline help & help::description(const std::string & text)
 {
-	description_text = text;
+	this->opt::help(text);
 	return *this;
 }
 
@@ -4890,9 +5546,12 @@ errors and reporting problems.
 */ // end::reference[]
 class main final : protected cli
 {
-	bool show_help = false;
-
 	public:
+	static constexpr std::size_t id_v
+		= lyra::detail::calc_name_key<'m', 'a', 'i', 'n'>::value;
+
+	virtual std::size_t id() const { return id_v; }
+
 	explicit main(const std::string & text = "");
 
 	template <typename T>
@@ -4927,6 +5586,16 @@ class main final : protected cli
 	{
 		cli::style(style);
 		return *this;
+	}
+
+	using cli::visit;
+
+	private:
+	bool show_help = false;
+
+	inline friend arguments & as_arguments(main & a)
+	{
+		return static_cast<arguments &>(a);
 	}
 };
 
